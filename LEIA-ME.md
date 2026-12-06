@@ -3,6 +3,16 @@
 Relógio, timer, alarmes, stream deck, touchpad e teclado para controlar o PC.
 Visual inspirado no [kindle-claude](https://github.com/guithepc/kindle-claude). As fontes e o mascote "Claudinho chef" vêm desse projeto (licença MIT, Guilherme Pessoa).
 
+## Telas do app
+
+| Início (relógio, dia e próximo alarme) | Timer (Claudinho cozinhando) |
+| :---: | :---: |
+| ![Tela Início](docs/inicio.png) | ![Tela Timer](docs/timer.png) |
+
+| Stream Deck (atalhos do PC) | Mouse e Teclado (touchpad) |
+| :---: | :---: |
+| ![Tela Deck](docs/deck.png) | ![Tela Mouse](docs/mouse.png) |
+
 ## O que tem em cada arquivo
 
 | Arquivo | Para que serve |
