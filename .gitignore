@@ -1,0 +1,4 @@
+# Senhas e configurações do PC: nunca subir para o GitHub/Vercel
+pc/config.env
+pc/.venv/
+__pycache__/

@@ -1,0 +1,5 @@
+supabase>=2.34
+pynput>=1.8
+python-dotenv>=1.0
+mss>=9.0
+Pillow>=10.0

@@ -1,0 +1,322 @@
+/* =========================================================
+   Visual inspirado no kindle-claude (guithepc/kindle-claude):
+   preto e branco, poucos cinzas, sem gradiente,
+   Inter Tight nos números e JetBrains Mono nos rótulos.
+   ========================================================= */
+
+/* ---- Fontes: carregadas do Google Fonts (link no index.html).
+   A pasta fonts/ guarda uma cópia dos arquivos, caso queira usar sem internet. ---- */
+
+/* ---- Variáveis: mude aqui e o app inteiro muda ---- */
+:root {
+  --preto: #000;
+  --cinza-escuro: #444;
+  --cinza: #888;
+  --cinza-claro: #AAA;
+  --cinza-anel: #D0D0D0;
+  --branco: #FFF;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: "Inter Tight", system-ui, sans-serif;
+  /* espaço seguro do iPhone (notch / barra) */
+  /* iPhone 16 deitado: Dynamic Island de um lado, barrinha de baixo.
+     iPhone 8: tudo 0. Assim o mesmo código serve para os dois. */
+  --seg-esq: env(safe-area-inset-left, 0px);
+  --seg-dir: env(safe-area-inset-right, 0px);
+  --seg-topo: env(safe-area-inset-top, 0px);
+  --seg-baixo: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--branco);
+  color: var(--preto);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  display: grid;
+  grid-template-columns: minmax(240px, 36%) 1fr; /* painel preto | área branca */
+  height: 100dvh;
+}
+
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.escondido { display: none !important; }
+
+/* =========================== PAINEL PRETO =========================== */
+.painel {
+  background: var(--preto);
+  color: var(--branco);
+  display: flex;
+  flex-direction: column;
+  padding: calc(4vh + var(--seg-topo)) 4vh calc(3vh + var(--seg-baixo)) calc(4vh + var(--seg-esq));
+  gap: 2vh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size; /* filhos podem usar "cqw" = % da largura do painel */
+}
+.painel-topo { display: flex; justify-content: space-between; font-family: var(--mono); font-size: clamp(10px, 2.6vh, 15px); }
+.marca { font-weight: 700; letter-spacing: .18em; }
+.data { color: var(--cinza-claro); }
+
+#mascote {
+  width: min(100%, 36vh * 1.5);
+  aspect-ratio: 3 / 2;
+  flex-shrink: 1;
+  min-height: 0;
+  image-rendering: pixelated; /* pixel art nítida, sem borrar */
+  margin-top: 1vh;
+}
+
+.status { margin-top: auto; }
+.status-titulo { font-weight: 700; font-size: clamp(16px, 5vh, 28px); }
+.status-sub { font-family: var(--mono); color: var(--cinza-claro); font-size: clamp(10px, 2.4vh, 14px); margin-top: .6vh; }
+.status-sub.online { color: var(--branco); }
+
+.relogio {
+  font-weight: 800;
+  /* cresce com a altura, mas nunca fica mais largo que o painel */
+  /* 33cqw = 33% da largura do painel: "00:00" sempre cabe, mesmo com a Dynamic Island */
+  font-size: min(24vh, 33cqw);
+  line-height: .9;
+  white-space: nowrap;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================== ÁREA BRANCA =========================== */
+.area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: calc(3vh + var(--seg-topo)) calc(4vh + var(--seg-dir)) calc(3vh + var(--seg-baixo)) 4vh;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* abas sempre numa linha só; se não couber, dá para arrastar para o lado */
+.abas { display: flex; gap: 1.2vh; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.abas::-webkit-scrollbar { display: none; }
+.aba {
+  font-family: var(--mono);
+  font-size: clamp(10px, 2.6vh, 14px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  padding: 1.2vh 1.6vh;
+  color: var(--cinza);
+}
+.aba.ativa { background: var(--preto); color: var(--branco); }
+
+.tela { display: none; flex: 1; flex-direction: column; min-height: 0; padding-top: 3vh; }
+.tela.ativa { display: flex; }
+
+.rotulo {
+  font-family: var(--mono);
+  font-size: clamp(10px, 2.4vh, 13px);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* ---- Botões ---- */
+.btn {
+  border: 2px solid var(--preto);
+  padding: 1.6vh 1.2vh;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(11px, 2.6vh, 16px);
+  white-space: nowrap;
+}
+.btn:active { background: var(--preto); color: var(--branco); }
+.btn-preto { background: var(--preto); color: var(--branco); }
+.btn-preto:active { background: var(--cinza-escuro); }
+.btn-claro { border-color: var(--branco); color: var(--branco); }
+.btn-claro:active { background: var(--branco); color: var(--preto); }
+.grade-botoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.4vh; }
+
+/* ---- Anéis de 24 segmentos (desenhados em SVG pelo app.js) ---- */
+.aneis { flex: 1; display: flex; justify-content: space-around; align-items: center; min-height: 0; }
+.anel-box { display: flex; flex-direction: column; align-items: center; gap: 2vh; height: 100%; justify-content: center; }
+/* container-type: o texto de dentro usa "cqw" = % da largura do próprio anel,
+   então o número cresce e diminui junto com o anel, em qualquer tela */
+.anel { position: relative; height: min(42vh, 30vw); aspect-ratio: 1; container-type: size; flex-shrink: 0; }
+.anel svg { width: 100%; height: 100%; display: block; }
+.anel-centro {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.anel-valor { font-weight: 800; font-size: 17cqw; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.anel-nome { font-family: var(--mono); font-weight: 700; font-size: max(8px, 5.5cqw); letter-spacing: .14em; margin-top: .4em; }
+.anel-legenda { font-family: var(--mono); color: var(--cinza-escuro); font-size: clamp(10px, 2.6vh, 14px); }
+
+.rodape {
+  border-top: 4px solid var(--preto);
+  padding-top: 2vh;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 2vh;
+}
+.numero-grande { font-weight: 800; font-size: clamp(28px, 10vh, 64px); letter-spacing: -.04em; line-height: 1; margin-top: 1vh; }
+.rodape-info { font-family: var(--mono); color: var(--cinza-escuro); text-align: right; font-size: clamp(10px, 2.4vh, 14px); }
+
+/* ---- Timer ---- */
+.timer-layout { flex: 1; display: flex; align-items: center; justify-content: space-around; gap: 4vh; min-height: 0; }
+.anel-grande { height: min(68vh, 34vw); }
+.timer-controles { display: flex; flex-direction: column; gap: 1.8vh; min-width: 40%; }
+
+/* ---- Alarmes ---- */
+.form-alarme { display: flex; gap: 1.4vh; }
+.form-alarme input, .login input {
+  border: 2px solid var(--preto);
+  border-radius: 0;
+  padding: 1.4vh 1.6vh;
+  font-family: var(--mono);
+  font-size: 16px; /* 16px evita o zoom automático do iPhone */
+  background: var(--branco);
+  color: var(--preto);
+  min-width: 0;
+}
+.form-alarme input[type="text"] { flex: 1; }
+.lista-alarmes { list-style: none; overflow-y: auto; margin-top: 2vh; flex: 1; }
+.alarme {
+  display: flex; align-items: center; gap: 2vh;
+  padding: 1.6vh 0;
+  border-bottom: 2px solid var(--cinza-anel);
+}
+.alarme-hora { font-weight: 800; font-size: clamp(24px, 8vh, 48px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.alarme-nome { font-family: var(--mono); color: var(--cinza-escuro); flex: 1; font-size: clamp(11px, 2.6vh, 15px); }
+.alarme.desligado .alarme-hora, .alarme.desligado .alarme-nome { color: var(--cinza-claro); }
+.vazio { font-family: var(--mono); color: var(--cinza); padding: 3vh 0; }
+
+/* ---- Deck (stream deck) ---- */
+.deck {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 1.6vh;
+  min-height: 0;
+}
+.deck-botao {
+  border: 2px solid var(--preto);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh;
+  padding: 1vh;
+}
+.deck-botao:active, .deck-botao.disparou { background: var(--preto); color: var(--branco); }
+.deck-icone { font-size: clamp(18px, 7vh, 40px); line-height: 1; }
+.deck-nome { font-family: var(--mono); font-weight: 700; font-size: clamp(9px, 2.2vh, 13px); text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+
+/* ---- Mouse ---- */
+.mouse-layout { flex: 1; display: flex; gap: 1.6vh; min-height: 0; }
+.touchpad {
+  flex: 1;
+  background: var(--preto);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 2vh;
+  touch-action: none; /* o navegador não rola a página enquanto você usa o touchpad */
+}
+.touchpad-dica { font-family: var(--mono); color: var(--cinza-escuro); font-size: clamp(9px, 2.2vh, 12px); text-align: center; line-height: 1.6; }
+.mouse-lateral { display: flex; flex-direction: column; gap: 1.6vh; width: 26%; }
+.mouse-lateral .btn { flex: 1; }
+.teclas-extra { display: none; gap: .8vh; margin-top: 1.4vh; overflow-x: auto; }
+.teclas-extra.visivel { display: flex; }
+.teclas-extra button {
+  border: 2px solid var(--preto); padding: 1.2vh 1.4vh;
+  font-family: var(--mono); font-weight: 700; font-size: 13px; white-space: nowrap;
+}
+.teclas-extra button:active { background: var(--preto); color: var(--branco); }
+/* invisível, mas "focável": precisa existir para o iPhone abrir o teclado */
+.campo-teclado { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; font-size: 16px; }
+
+/* ---- Tela do PC ---- */
+.tela-layout { flex: 1; display: flex; gap: 1.6vh; min-height: 0; }
+.tela-pc {
+  position: relative; flex: 1; min-width: 0;
+  background: var(--preto);
+  overflow: hidden;
+  touch-action: none;
+}
+.tela-pc img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tela-pc img:not([src]) { visibility: hidden; }
+.tela-cursor {
+  display: none; position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border: 2px solid var(--branco); background: var(--preto); border-radius: 50%;
+  pointer-events: none;
+}
+.tela-msg {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); color: var(--cinza-claro); font-size: 13px; text-align: center; padding: 2vh;
+  pointer-events: none;
+}
+.tela-msg:empty { display: none; }
+.tela-lateral { display: flex; flex-direction: column; gap: 1.6vh; width: 14%; min-width: 64px; }
+.tela-lateral .btn { flex: 1; }
+
+/* ---- Login ---- */
+/* O login aparece NO LUGAR da tela da aba (as abas continuam visíveis) */
+.area:has(.login:not(.escondido)) .tela.ativa { display: none; }
+.login {
+  flex: 1;
+  background: var(--branco);
+  display: flex; flex-direction: column; justify-content: center; gap: 1.6vh;
+  padding: 0 10%;
+}
+.login-erro { font-family: var(--mono); color: var(--cinza-escuro); min-height: 1.4em; font-size: 13px; }
+
+/* =========================== SOBREPOSIÇÕES =========================== */
+.sobre {
+  position: fixed; inset: 0;
+  background: var(--preto); color: var(--branco);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh;
+  z-index: 10;
+}
+.sobre-titulo { font-weight: 800; font-size: clamp(48px, 26vh, 180px); letter-spacing: -.05em; line-height: .9; }
+.sobre-sub { font-family: var(--mono); color: var(--cinza-claro); letter-spacing: .14em; text-transform: uppercase; }
+#tocando .grade-botoes { width: min(80%, 520px); }
+#tocando .sobre-titulo { animation: piscar 1s steps(1) infinite; }
+@keyframes piscar { 50% { opacity: .25; } }
+
+.aviso {
+  position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%);
+  background: var(--preto); color: var(--branco);
+  font-family: var(--mono); font-size: 13px;
+  padding: 1.2vh 2vh;
+  opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20;
+}
+.aviso.visivel { opacity: 1; }
+
+/* =========================== CELULAR EM PÉ =========================== */
+@media (orientation: portrait) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .painel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "topo topo" "relogio mascote" "status mascote";
+    padding: calc(2vh + env(safe-area-inset-top, 0px)) 3vh 2vh;
+    gap: 1vh 2vh;
+    align-items: end;
+  }
+  .painel-topo { grid-area: topo; }
+  #mascote { grid-area: mascote; width: 30vw; margin: 0; }
+  .status { grid-area: status; margin: 0; }
+  .relogio { grid-area: relogio; font-size: clamp(56px, 20vw, 120px); }
+  .status-titulo { font-size: 18px; }
+  .area { padding: 2vh 3vh calc(2vh + env(safe-area-inset-bottom, 0px)); }
+  .aba { white-space: nowrap; font-size: 12px; padding: 8px 10px; }
+  .btn { padding: 12px 6px; font-size: 13px; }
+  .anel { height: min(22vh, 40vw); }
+  .anel-grande { height: min(34vh, 66vw); }
+  .timer-layout { flex-direction: column; justify-content: center; gap: 2.5vh; }
+  .timer-controles { width: 100%; }
+  .deck { grid-template-columns: repeat(3, 1fr); }
+  .mouse-layout { flex-direction: column; }
+  .mouse-lateral { width: 100%; flex-direction: row; flex: 0 0 auto; }
+  .tela-layout { flex-direction: column; }
+  .tela-lateral { width: 100%; flex-direction: row; flex: 0 0 auto; }
+}
