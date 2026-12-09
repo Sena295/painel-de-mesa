@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover: usa a tela inteira do iPhone, inclusive perto do "notch" -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Permite "Adicionar à Tela de Início" e abrir em tela cheia, sem a barra do Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mesa">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <title>Mesa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ PAINEL PRETO (esquerda): mascote, status e relógio ============ -->
+  <aside class="painel">
+    <header class="painel-topo">
+      <span class="marca">MESA</span>
+      <span id="data" class="data">--</span>
+    </header>
+
+    <!-- O mascote é desenhado pixel por pixel num <canvas> (veja app.js) -->
+    <canvas id="mascote" width="216" height="144"></canvas>
+
+    <div class="status">
+      <div id="status-titulo" class="status-titulo">✳ Descansando</div>
+      <div id="status-sub" class="status-sub">PC desconectado</div>
+    </div>
+
+    <div id="relogio" class="relogio">--:--</div>
+  </aside>
+
+  <!-- ============ ÁREA BRANCA (direita): abas ============ -->
+  <main class="area">
+    <nav class="abas">
+      <button class="aba ativa" data-aba="inicio">Início</button>
+      <button class="aba" data-aba="timer">Timer</button>
+      <button class="aba" data-aba="alarmes">Alarmes</button>
+      <button class="aba" data-aba="deck">Deck</button>
+      <button class="aba" data-aba="mouse">Mouse</button>
+      <button class="aba" data-aba="tela">Tela</button>
+    </nav>
+
+    <!-- ---------- INÍCIO ---------- -->
+    <section id="aba-inicio" class="tela ativa">
+      <div class="aneis">
+        <div class="anel-box">
+          <div class="anel" id="anel-dia"></div>
+          <div class="anel-legenda" id="legenda-dia">--</div>
+        </div>
+        <div class="anel-box">
+          <div class="anel" id="anel-timer-mini"></div>
+          <div class="anel-legenda" id="legenda-timer">sem timer</div>
+        </div>
+      </div>
+      <div class="rodape">
+        <div>
+          <div class="rotulo">Próximo alarme</div>
+          <div id="proximo-alarme" class="numero-grande">--</div>
+        </div>
+        <div id="proximo-alarme-info" class="rodape-info">nenhum alarme ativo</div>
+      </div>
+    </section>
+
+    <!-- ---------- TIMER ---------- -->
+    <section id="aba-timer" class="tela">
+      <div class="timer-layout">
+        <div class="anel anel-grande" id="anel-timer"></div>
+        <div class="timer-controles">
+          <div class="rotulo">Rápido</div>
+          <div class="grade-botoes">
+            <button class="btn" data-min="1">1 min</button>
+            <button class="btn" data-min="5">5 min</button>
+            <button class="btn" data-min="10">10 min</button>
+            <button class="btn" data-min="25">25 min</button>
+          </div>
+          <div class="grade-botoes">
+            <button class="btn" data-mais="60">+1 min</button>
+            <button class="btn" data-mais="-60">−1 min</button>
+          </div>
+          <div class="grade-botoes">
+            <button id="timer-play" class="btn btn-preto">Iniciar</button>
+            <button id="timer-zerar" class="btn">Zerar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ALARMES ---------- -->
+    <section id="aba-alarmes" class="tela">
+      <form id="form-alarme" class="form-alarme">
+        <input id="alarme-hora" type="time" required value="07:00">
+        <input id="alarme-nome" type="text" placeholder="nome (opcional)" maxlength="30">
+        <button class="btn btn-preto" type="submit">Adicionar</button>
+      </form>
+      <ul id="lista-alarmes" class="lista-alarmes"></ul>
+    </section>
+
+    <!-- ---------- DECK (stream deck) ---------- -->
+    <section id="aba-deck" class="tela">
+      <div id="deck" class="deck"></div>
+    </section>
+
+    <!-- ---------- MOUSE (touchpad + teclado) ---------- -->
+    <section id="aba-mouse" class="tela">
+      <div class="mouse-layout">
+        <div id="touchpad" class="touchpad">
+          <span class="touchpad-dica">1 dedo: mover · toque: clique<br>2 dedos: rolar · toque com 2: botão direito</span>
+        </div>
+        <div class="mouse-lateral">
+          <button class="btn" data-clique="left">Esquerdo</button>
+          <button class="btn" data-clique="right">Direito</button>
+          <button id="btn-teclado" class="btn btn-preto">⌨ Teclado</button>
+        </div>
+      </div>
+      <!-- Barra de teclas especiais (aparece quando o teclado está aberto) -->
+      <div id="teclas-extra" class="teclas-extra">
+        <button data-tecla="esc">Esc</button>
+        <button data-tecla="tab">Tab</button>
+        <button data-tecla="left">←</button>
+        <button data-tecla="up">↑</button>
+        <button data-tecla="down">↓</button>
+        <button data-tecla="right">→</button>
+        <button data-atalho="ctrl+c">Ctrl C</button>
+        <button data-atalho="ctrl+v">Ctrl V</button>
+        <button data-atalho="ctrl+z">Ctrl Z</button>
+        <button data-tecla="enter">Enter</button>
+      </div>
+      <!-- Campo invisível: quando recebe foco, o iPhone abre o teclado -->
+      <input id="campo-teclado" class="campo-teclado" type="text"
+             autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+    </section>
+
+    <!-- ---------- TELA (ver a tela do PC) ---------- -->
+    <section id="aba-tela" class="tela">
+      <div class="tela-layout">
+        <div id="tela-pc" class="tela-pc">
+          <img id="tela-img" alt="">
+          <div id="tela-cursor" class="tela-cursor"></div>
+          <span id="tela-msg" class="tela-msg">esperando a tela do PC…</span>
+        </div>
+        <div class="tela-lateral">
+          <button class="btn" data-clique="right">Direito</button>
+          <button class="btn btn-preto" data-teclado>⌨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de login (só aparece se o Supabase estiver configurado e você não tiver entrado) -->
+    <form id="login" class="login escondido">
+      <div class="rotulo">Entrar para controlar o PC</div>
+      <input id="login-email" type="email" placeholder="email" autocomplete="username" required>
+      <input id="login-senha" type="password" placeholder="senha" autocomplete="current-password" required>
+      <button class="btn btn-preto" type="submit">Entrar</button>
+      <div id="login-erro" class="login-erro"></div>
+    </form>
+  </main>
+
+  <!-- ============ SOBREPOSIÇÕES ============ -->
+  <!-- O iPhone só deixa tocar som e manter a tela acesa depois de um toque seu -->
+  <div id="inicio-toque" class="sobre">
+    <div class="sobre-titulo">MESA</div>
+    <div class="sobre-sub">toque para começar</div>
+  </div>
+
+  <div id="tocando" class="sobre escondido">
+    <div class="sobre-titulo" id="tocando-hora">--:--</div>
+    <div class="sobre-sub" id="tocando-nome">Alarme</div>
+    <div class="grade-botoes">
+      <button id="btn-soneca" class="btn btn-claro">Soneca 5 min</button>
+      <button id="btn-parar" class="btn btn-claro">Parar</button>
+    </div>
+  </div>
+
+  <div id="aviso" class="aviso"></div>
+
+  <script src="config.js"></script>
+  <script src="sprites.js"></script>
+  <script src="app.js"></script>
+  <script src="tela.js"></script>
+</body>
+</html>
